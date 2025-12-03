@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Datenaufmaß RBA-Anlagen</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --primary: #1e4f9a;
+      --primary-soft: #e0ecff;
+      --border: #d0d7e2;
+      --text: #1b2533;
+      --muted: #6c7a96;
+      --danger: #b00020;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: 1.6rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .toolbar button {
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 0.35rem 0.9rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .toolbar button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .toolbar button.danger {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: #fff5f7;
+    }
+
+    .toolbar button:hover {
+      filter: brightness(0.97);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 1rem 1.25rem 1.25rem;
+      box-shadow: 0 6px 16px rgba(15, 35, 52, 0.06);
+      border: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .header-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-size: 0.85rem;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.5rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .field textarea {
+      min-height: 48px;
+      resize: vertical;
+    }
+
+    details.section {
+      margin-bottom: 0.75rem;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    details.section[open] {
+      box-shadow: 0 6px 16px rgba(15, 35, 52, 0.06);
+    }
+
+    details.section summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 0.7rem 0.9rem;
+      background: linear-gradient(90deg, var(--primary-soft), #f7f9ff);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    details.section summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .summary-label {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .summary-pill {
+      font-size: 0.75rem;
+      padding: 0.1rem 0.6rem;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .chevron {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .section-inner {
+      padding: 0.75rem 0.9rem 0.9rem;
+    }
+
+    .section-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .section-actions button {
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f7f8fc;
+      padding: 0.25rem 0.7rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .section-actions button:hover {
+      filter: brightness(0.97);
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 800px;
+      font-size: 0.8rem;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid #e2e6f0;
+      padding: 0.25rem 0.4rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f3f5fc;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    td input,
+    td select,
+    td textarea {
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.3rem;
+      font-size: 0.78rem;
+      font-family: inherit;
+    }
+
+    td textarea {
+      min-height: 34px;
+      resize: vertical;
+    }
+
+    td .checkbox-cell {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    td input[type="checkbox"] {
+      width: auto;
+    }
+
+    .remove-row-btn {
+      border-radius: 999px;
+      border: 1px solid #e1a2aa;
+      background: #fff5f6;
+      color: #b3261e;
+      padding: 0.1rem 0.5rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+
+    tr[data-template] {
+      display: none;
+    }
+
+    @media print {
+      .toolbar {
+        display: none;
+      }
+      body {
+        background: #fff;
+      }
+      .card,
+      details.section {
+        box-shadow: none;
+        border-color: #ccc;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <h1>Datenaufmaß RBA-Anlagen</h1>
+    <div class="subtitle">Erfassung von Aufmaßdaten für Fenster, Gasdruckfedern, Lichtbänder, Lichtkuppeln und Pneumatikzylinder.</div>
+
+    <div class="toolbar">
+      <button type="button" class="primary" id="saveBtn">💾 Speichern</button>
+      <button type="button" id="loadBtn">📂 Laden</button>
+      <button type="button" id="printBtn">🖨️ Drucken / PDF</button>
+      <button type="button" class="danger" id="clearBtn">🧹 Alles löschen</button>
+    </div>
+
+    <!-- Kopfbereich -->
+    <div class="card">
+      <div class="section-title">Allgemeine Angaben</div>
+      <div class="header-grid">
+        <div class="field">
+          <label for="kunde">Kunde</label>
+          <input id="kunde" data-header="kunde" type="text" placeholder="Firmenname" />
+        </div>
+        <div class="field">
+          <label for="objekt">Objekt</label>
+          <input id="objekt" data-header="objekt" type="text" placeholder="z.B. Niederlassung, Halle, Gebäude" />
+        </div>
+        <div class="field">
+          <label for="adresse">Objektadresse</label>
+          <input id="adresse" data-header="adresse" type="text" placeholder="Straße, PLZ, Ort" />
+        </div>
+        <div class="field">
+          <label for="ansprechpartner">Ansprechpartner vor Ort</label>
+          <input id="ansprechpartner" data-header="ansprechpartner" type="text" />
+        </div>
+        <div class="field">
+          <label for="begehung">Begehungsdatum</label>
+          <input id="begehung" data-header="begehung" type="date" />
+        </div>
+        <div class="field">
+          <label for="bearbeiter">Bearbeiter / Begeher</label>
+          <input id="bearbeiter" data-header="bearbeiter" type="text" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="allgemein">Allgemeine Bemerkungen</label>
+        <textarea id="allgemein" data-header="allgemein" placeholder="z.B. Zugang, besondere Risiken, Gerüst / Kran nötig, etc."></textarea>
+      </div>
+    </div>
+
+    <!-- Fenster -->
+    <details class="section" open>
+      <summary>
+        <span class="summary-label">Fenster / RWA-Fenster</span>
+        <span class="summary-pill">ID-Nummer, Glas- & Rahmenmaße</span>
+      </summary>
+      <div class="section-inner">
+        <div class="section-actions">
+          <button type="button" data-add-row="fenster">+ Zeile hinzufügen</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID-Nummer</th>
+                <th>Anzahl</th>
+                <th>Glas Breite [mm]</th>
+                <th>Glas Höhe [mm]</th>
+                <th>Flügelrahmen Breite [mm]</th>
+                <th>Flügelrahmen Höhe [mm]</th>
+                <th>Flügelrahmen Stärke [mm]</th>
+                <th>Fensterrahmen Breite [mm]</th>
+                <th>Fensterrahmen Höhe [mm]</th>
+                <th>Fensterrahmen Stärke [mm]</th>
+                <th>Foto gemacht</th>
+                <th>Foto-Dateiname</th>
+                <th>Bemerkung</th>
+                <th>Aktion</th>
+              </tr>
+            </thead>
+            <tbody data-section="fenster">
+              <tr data-template="true">
+                <td><input name="id" type="text" /></td>
+                <td><input name="anzahl" type="number" min="1" step="1" /></td>
+                <td><input name="glas_breite" type="number" min="0" step="1" /></td>
+                <td><input name="glas_hoehe" type="number" min="0" step="1" /></td>
+                <td><input name="fluegel_breite" type="number" min="0" step="1" /></td>
+                <td><input name="fluegel_hoehe" type="number" min="0" step="1" /></td>
+                <td><input name="fluegel_staerke" type="number" min="0" step="1" /></td>
+                <td><input name="rahmen_breite" type="number" min="0" step="1" /></td>
+                <td><input name="rahmen_hoehe" type="number" min="0" step="1" /></td>
+                <td><input name="rahmen_staerke" type="number" min="0" step="1" /></td>
+                <td class="checkbox-cell">
+                  <input name="foto_gemacht" type="checkbox" />
+                </td>
+                <td><input name="foto_datei" type="text" placeholder="z.B. RWA_Fenster_01.jpg" /></td>
+                <td><textarea name="bemerkung"></textarea></td>
+                <td><button type="button" class="remove-row-btn">Entfernen</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="hint">Hinweis: Mehrere identische Fenster können über die Spalte „Anzahl“ zusammengefasst werden.</div>
+      </div>
+    </details>
+
+    <!-- Gasdruckfeder -->
+    <details class="section">
+      <summary>
+        <span class="summary-label">Gasdruckfeder</span>
+        <span class="summary-pill">Kraft, Längen, Anschlussteile</span>
+      </summary>
+      <div class="section-inner">
+        <div class="section-actions">
+          <button type="button" data-add-row="gasdruckfeder">+ Zeile hinzufügen</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID-Nummer</th>
+                <th>Anzahl</th>
+                <th>Kraft [N]</th>
+                <th>Länge eingefahren [mm]</th>
+                <th>Länge ausgefahren [mm]</th>
+                <th>Zylinderlänge [mm]</th>
+                <th>Hub [mm]</th>
+                <th>Ø Kolbenstange [mm]</th>
+                <th>Anschlussteile (Text)</th>
+                <th>Foto gemacht</th>
+                <th>Foto-Dateiname</th>
+                <th>Bemerkung</th>
+                <th>Aktion</th>
+              </tr>
+            </thead>
+            <tbody data-section="gasdruckfeder">
+              <tr data-template="true">
+                <td><input name="id" type="text" /></td>
+                <td><input name="anzahl" type="number" min="1" step="1" /></td>
+                <td><input name="kraft" type="number" min="0" step="10" /></td>
+                <td><input name="l_ein" type="number" min="0" step="1" /></td>
+                <td><input name="l_aus" type="number" min="0" step="1" /></td>
+                <td><input name="zyl_laenge" type="number" min="0" step="1" /></td>
+                <td><input name="hub" type="number" min="0" step="1" /></td>
+                <td><input name="kolben_oe" type="number" min="0" step="0.1" /></td>
+                <td>
+                  <input name="anschlussteile" type="text"
+                         placeholder="z.B. Winkelgelenk, Gelenkauge" />
+                </td>
+                <td class="checkbox-cell">
+                  <input name="foto_gemacht" type="checkbox" />
+                </td>
+                <td><input name="foto_datei" type="text" /></td>
+                <td><textarea name="bemerkung"></textarea></td>
+                <td><button type="button" class="remove-row-btn">Entfernen</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <!-- Lichtband -->
+    <details class="section">
+      <summary>
+        <span class="summary-label">Lichtband</span>
+        <span class="summary-pill">Hersteller, Maße, Klappen, Zarge</span>
+      </summary>
+      <div class="section-inner">
+        <div class="section-actions">
+          <button type="button" data-add-row="lichtband">+ Zeile hinzufügen</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID-Nummer</th>
+                <th>Anzahl</th>
+                <th>Hersteller</th>
+                <th>Typ</th>
+                <th>Innenmaß Breite [cm]</th>
+                <th>Innenmaß Länge [cm]</th>
+                <th>Außenmaß Breite [cm]</th>
+                <th>Außenmaß Länge [cm]</th>
+                <th>Höhe [cm]</th>
+                <th>Höhe Rahmen bis OK Kuppel [cm]</th>
+                <th>Klappenbreite [cm]</th>
+                <th>Klappenlänge [cm]</th>
+                <th>Gesamtlänge [cm]</th>
+                <th>Anzahl Klappen</th>
+                <th>Anzahl RWA-Klappen</th>
+                <th>Lüftermotor</th>
+                <th>Zarge (Material)</th>
+                <th>Abstand OK Zarge – Sprinklerkopf [cm]</th>
+                <th>Foto gemacht</th>
+                <th>Foto-Dateiname</th>
+                <th>Bemerkung</th>
+                <th>Aktion</th>
+              </tr>
+            </thead>
+            <tbody data-section="lichtband">
+              <tr data-template="true">
+                <td><input name="id" type="text" /></td>
+                <td><input name="anzahl" type="number" min="1" step="1" /></td>
+                <td><input name="hersteller" type="text" /></td>
+                <td><input name="typ" type="text" /></td>
+                <td><input name="innen_b" type="number" min="0" step="0.1" /></td>
+                <td><input name="innen_l" type="number" min="0" step="0.1" /></td>
+                <td><input name="aussen_b" type="number" min="0" step="0.1" /></td>
+                <td><input name="aussen_l" type="number" min="0" step="0.1" /></td>
+                <td><input name="hoehe" type="number" min="0" step="0.1" /></td>
+                <td><input name="hoehe_rahmen_ok" type="number" min="0" step="0.1" /></td>
+                <td><input name="klappen_b" type="number" min="0" step="0.1" /></td>
+                <td><input name="klappen_l" type="number" min="0" step="0.1" /></td>
+                <td><input name="ges_laenge" type="number" min="0" step="0.1" /></td>
+                <td><input name="anz_klappen" type="number" min="0" step="1" /></td>
+                <td><input name="anz_rwa_klappen" type="number" min="0" step="1" /></td>
+                <td>
+                  <select name="lueftermotor">
+                    <option value="">–</option>
+                    <option value="ja">Ja</option>
+                    <option value="nein">Nein</option>
+                  </select>
+                </td>
+                <td>
+                  <select name="zarge_mat">
+                    <option value="">–</option>
+                    <option value="holz">Holz</option>
+                    <option value="stahl">Stahl</option>
+                    <option value="sonstiges">Sonstiges</option>
+                  </select>
+                </td>
+                <td><input name="abstand_zarge_sprinkler" type="number" min="0" step="0.1" /></td>
+                <td class="checkbox-cell">
+                  <input name="foto_gemacht" type="checkbox" />
+                </td>
+                <td><input name="foto_datei" type="text" /></td>
+                <td><textarea name="bemerkung"></textarea></td>
+                <td><button type="button" class="remove-row-btn">Entfernen</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <!-- Lichtkuppel Sanierungssystem -->
+    <details class="section">
+      <summary>
+        <span class="summary-label">Lichtkuppel – Sanierungssystem</span>
+        <span class="summary-pill">Aufsatzkranz, Haube, RWA, Lüftung</span>
+      </summary>
+      <div class="section-inner">
+        <div class="section-actions">
+          <button type="button" data-add-row="lichtkuppel">+ Zeile hinzufügen</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID-Nummer</th>
+                <th>Anzahl</th>
+                <th>Art der Erneuerung</th>
+                <th>Hersteller</th>
+                <th>Aufsatzkranz ges. Höhe [mm]</th>
+                <th>Aufsatzkranz-Höhe ab OK Dach [mm]</th>
+                <th>Obere Öffnung Breite [mm]</th>
+                <th>Obere Öffnung Länge [mm]</th>
+                <th>Innenmaß Breite (Gebäudeseite) [cm]</th>
+                <th>Innenmaß Länge (Gebäudeseite) [cm]</th>
+                <th>Windleitwände</th>
+                <th>Wassernasen-Aufsatzkranz</th>
+                <th>Kranzgeometrie</th>
+                <th>Kuppelanzahl</th>
+                <th>Kuppelart</th>
+                <th>Durchsturzsicherung</th>
+                <th>Haube Ausführung</th>
+                <th>RWA-Beschlag</th>
+                <th>therm. Auslösung [°C]</th>
+                <th>Lüftung</th>
+                <th>Scharniere</th>
+                <th>Foto gemacht</th>
+                <th>Foto-Dateiname</th>
+                <th>Bemerkung</th>
+                <th>Aktion</th>
+              </tr>
+            </thead>
+            <tbody data-section="lichtkuppel">
+              <tr data-template="true">
+                <td><input name="id" type="text" /></td>
+                <td><input name="anzahl" type="number" min="1" step="1" /></td>
+                <td>
+                  <select name="erneuerung">
+                    <option value="">–</option>
+                    <option value="original">Im Original erneuern</option>
+                    <option value="sanierungsrahmen">Sanierungsrahmen</option>
+                    <option value="sanierungsrahmen_rwa">Sanierungsrahmen inkl. RWA-Beschlag</option>
+                    <option value="sanierungsrahmen_aufstock">Sanierungsrahmen inkl. Aufstockelement</option>
+                    <option value="sanierungsrahmen_rwa_aufstock">Sanierungsrahmen inkl. RWA & Aufstockelement</option>
+                    <option value="sonstiges">Sonstiges</option>
+                  </select>
+                </td>
+                <td><input name="hersteller" type="text" /></td>
+                <td><input name="aufkranz_ges_h" type="number" min="0" step="1" /></td>
+                <td><input name="aufkranz_ab_dach" type="number" min="0" step="1" /></td>
+                <td><input name="oeffnung_oben_b" type="number" min="0" step="1" /></td>
+                <td><input name="oeffnung_oben_l" type="number" min="0" step="1" /></td>
+                <td><input name="innen_b" type="number" min="0" step="0.1" /></td>
+                <td><input name="innen_l" type="number" min="0" step="0.1" /></td>
+                <td>
+                  <select name="windleitwaende">
+                    <option value="">–</option>
+                    <option value="ja">Ja</option>
+                    <option value="nein">Nein</option>
+                  </select>
+                </td>
+                <td>
+                  <select name="wassernase">
+                    <option value="">–</option>
+                    <option value="ja">Ja</option>
+                    <option value="nein">Nein</option>
+                  </select>
+                </td>
+                <td>
+                  <select name="kranzgeo">
+                    <option value="">–</option>
+                    <option value="schraeg">schräg</option>
+                    <option value="steil">steil</option>
+                    <option value="knick">mit Knick</option>
+                  </select>
+                </td>
+                <td><input name="kuppel_anz" type="number" min="0" step="1" /></td>
+                <td>
+                  <select name="kuppelart">
+                    <option value="">–</option>
+                    <option value="starr">starr</option>
+                    <option value="lueftbar">lüftbar</option>
+                  </select>
+                </td>
+                <td>
+                  <select name="durchsturz">
+                    <option value="">–</option>
+                    <option value="ja">Ja</option>
+                    <option value="nein">Nein</option>
+                  </select>
+                </td>
+                <td>
+                  <select name="haube">
+                    <option value="">–</option>
+                    <option value="2">zweischalig</option>
+                    <option value="3">dreischalig</option>
+                    <option value="pc16">PC16</option>
+                    <option value="sonstiges">Sonstiges</option>
+                  </select>
+                </td>
+                <td>
+                  <select name="rwa_beschlag">
+                    <option value="">ohne</option>
+                    <option value="24v_auf_zu">24V auf/zu</option>
+                    <option value="sonstiges">Sonstiges</option>
+                  </select>
+                </td>
+                <td><input name="ausloesetemp" type="number" min="0" step="1" placeholder="z.B. 68 oder 93" /></td>
+                <td>
+                  <select name="lueftung">
+                    <option value="">ohne</option>
+                    <option value="pn1">PN1 Rohr</option>
+                    <option value="pn2">PN2 Rohr</option>
+                    <option value="motor230">Motor 230V</option>
+                  </select>
+                </td>
+                <td>
+                  <select name="scharniere">
+                    <option value="">–</option>
+                    <option value="laengs">Längsseite</option>
+                    <option value="kurz">Kurzseite</option>
+                  </select>
+                </td>
+                <td class="checkbox-cell">
+                  <input name="foto_gemacht" type="checkbox" />
+                </td>
+                <td><input name="foto_datei" type="text" /></td>
+                <td><textarea name="bemerkung"></textarea></td>
+                <td><button type="button" class="remove-row-btn">Entfernen</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <!-- Pneumatikzylinder -->
+    <details class="section">
+      <summary>
+        <span class="summary-label">Pneumatikzylinder</span>
+        <span class="summary-pill">Durchmesser, Einbaumaße, Verriegelung</span>
+      </summary>
+      <div class="section-inner">
+        <div class="section-actions">
+          <button type="button" data-add-row="pneumatik">+ Zeile hinzufügen</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID-Nummer</th>
+                <th>Anzahl</th>
+                <th>Ø Dünnstange [mm]</th>
+                <th>Ø Auslass [mm]</th>
+                <th>Ø Kolben / dicke Stange [mm]</th>
+                <th>Ø Unterseite [mm]</th>
+                <th>Einbaumaß eingefahren [mm]</th>
+                <th>Einbaumaß ausgefahren [mm]</th>
+                <th>Gesamtlänge [mm]</th>
+                <th>Ø Gewinde [mm]</th>
+                <th>Verriegelungstyp</th>
+                <th>Foto gemacht</th>
+                <th>Foto-Dateiname</th>
+                <th>Bemerkung</th>
+                <th>Aktion</th>
+              </tr>
+            </thead>
+            <tbody data-section="pneumatik">
+              <tr data-template="true">
+                <td><input name="id" type="text" /></td>
+                <td><input name="anzahl" type="number" min="1" step="1" /></td>
+                <td><input name="d_dunn" type="number" min="0" step="0.1" /></td>
+                <td><input name="d_auslass" type="number" min="0" step="0.1" /></td>
+                <td><input name="d_kolben" type="number" min="0" step="0.1" /></td>
+                <td><input name="d_unterseite" type="number" min="0" step="0.1" /></td>
+                <td><input name="einbau_ein" type="number" min="0" step="1" /></td>
+                <td><input name="einbau_aus" type="number" min="0" step="1" /></td>
+                <td><input name="laenge" type="number" min="0" step="1" /></td>
+                <td><input name="d_gewinde" type="number" min="0" step="0.1" /></td>
+                <td><input name="verriegelung" type="text" placeholder="z.B. Pilz, Riegel etc." /></td>
+                <td class="checkbox-cell">
+                  <input name="foto_gemacht" type="checkbox" />
+                </td>
+                <td><input name="foto_datei" type="text" /></td>
+                <td><textarea name="bemerkung"></textarea></td>
+                <td><button type="button" class="remove-row-btn">Entfernen</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "datenaufmass_rba_anlagen_v1";
+
+      function createRow(tbody, rowData = null) {
+        const template = tbody.querySelector("tr[data-template]");
+        if (!template) return;
+        const clone = template.cloneNode(true);
+        clone.removeAttribute("data-template");
+
+        clone.querySelectorAll("input, select, textarea").forEach((el) => {
+          const name = el.name;
+          const value = rowData ? rowData[name] : "";
+          if (el.type === "checkbox") {
+            el.checked = !!value;
+          } else {
+            el.value = value || "";
+          }
+        });
+
+        tbody.appendChild(clone);
+      }
+
+      function saveAll() {
+        const data = { header: {}, sections: {} };
+
+        document.querySelectorAll("[data-header]").forEach((el) => {
+          data.header[el.dataset.header] = el.value || "";
+        });
+
+        document.querySelectorAll("tbody[data-section]").forEach((tbody) => {
+          const section = tbody.dataset.section;
+          data.sections[section] = [];
+          tbody.querySelectorAll("tr:not([data-template])").forEach((row) => {
+            const rowData = {};
+            row.querySelectorAll("input, select, textarea").forEach((el) => {
+              if (!el.name) return;
+              let value;
+              if (el.type === "checkbox") {
+                value = el.checked;
+              } else {
+                value = el.value || "";
+              }
+              rowData[el.name] = value;
+            });
+            const allEmpty = Object.values(rowData).every(
+              (v) => v === "" || v === false
+            );
+            if (!allEmpty) {
+              data.sections[section].push(rowData);
+            }
+          });
+        });
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      }
+
+      function loadAll() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        let data;
+        try {
+          data = JSON.parse(raw);
+        } catch {
+          return;
+        }
+        if (!data) return;
+
+        if (data.header) {
+          document.querySelectorAll("[data-header]").forEach((el) => {
+            const key = el.dataset.header;
+            if (data.header.hasOwnProperty(key)) {
+              el.value = data.header[key];
+            }
+          });
+        }
+
+        document.querySelectorAll("tbody[data-section]").forEach((tbody) => {
+          tbody.querySelectorAll("tr:not([data-template])").forEach((tr) =>
+            tr.remove()
+          );
+          const section = tbody.dataset.section;
+          const rows = (data.sections && data.sections[section]) || [];
+          if (rows.length === 0) {
+            createRow(tbody);
+          } else {
+            rows.forEach((rowData) => createRow(tbody, rowData));
+          }
+        });
+      }
+
+      function clearAll() {
+        if (
+          !confirm(
+            "Alle Eingaben wirklich löschen? Gespeicherte Daten gehen verloren."
+          )
+        ) {
+          return;
+        }
+        localStorage.removeItem(STORAGE_KEY);
+
+        document.querySelectorAll("[data-header]").forEach((el) => {
+          el.value = "";
+        });
+
+        document.querySelectorAll("tbody[data-section]").forEach((tbody) => {
+          tbody.querySelectorAll("tr:not([data-template])").forEach((tr) =>
+            tr.remove()
+          );
+          createRow(tbody);
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        // Initial je eine Zeile anlegen
+        document.querySelectorAll("tbody[data-section]").forEach((tbody) => {
+          createRow(tbody);
+        });
+
+        // Gespeicherte Daten laden
+        loadAll();
+
+        // Buttons
+        const saveBtn = document.getElementById("saveBtn");
+        const loadBtn = document.getElementById("loadBtn");
+        const clearBtn = document.getElementById("clearBtn");
+        const printBtn = document.getElementById("printBtn");
+
+        if (saveBtn) saveBtn.addEventListener("click", saveAll);
+        if (loadBtn) loadBtn.addEventListener("click", loadAll);
+        if (clearBtn) clearBtn.addEventListener("click", clearAll);
+        if (printBtn)
+          printBtn.addEventListener("click", () => {
+            saveAll();
+            window.print();
+          });
+
+        // Zeile hinzufügen
+        document.querySelectorAll("[data-add-row]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const section = btn.dataset.addRow;
+            const tbody = document.querySelector(
+              `tbody[data-section="${section}"]`
+            );
+            if (tbody) {
+              createRow(tbody);
+              saveAll();
+            }
+          });
+        });
+
+        // Zeile entfernen (Event-Delegation)
+        document.addEventListener("click", (e) => {
+          const btn = e.target.closest(".remove-row-btn");
+          if (!btn) return;
+          const row = btn.closest("tr");
+          const tbody = row && row.closest("tbody[data-section]");
+          if (!row || !tbody) return;
+          // Wenn es die letzte sichtbare Zeile wäre, lieber nur leeren
+          const visibleRows = tbody.querySelectorAll("tr:not([data-template])");
+          if (visibleRows.length <= 1) {
+            row.querySelectorAll("input, select, textarea").forEach((el) => {
+              if (el.type === "checkbox") {
+                el.checked = false;
+              } else {
+                el.value = "";
+              }
+            });
+          } else {
+            row.remove();
+          }
+          saveAll();
+        });
+
+        // Auto-Speichern bei Änderungen
+        document.addEventListener("input", (e) => {
+          if (
+            e.target.matches("input, select, textarea") &&
+            e.isTrusted // echte Benutzereingabe
+          ) {
+            saveAll();
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
